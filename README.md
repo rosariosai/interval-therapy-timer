@@ -4,6 +4,10 @@ A calm, accessible interval timer for therapy exercises. Set the number of cycle
 
 Android 8.0 or newer, portrait only, English and Italian. No ads, no account, no internet access, no data leaves the phone.
 
+| Setup | Exercise | Pause | Settings |
+|---|---|---|---|
+| <img src="docs/screenshots/1-setup.png" width="200"> | <img src="docs/screenshots/2-exercise.png" width="200"> | <img src="docs/screenshots/3-pause.png" width="200"> | <img src="docs/screenshots/5-settings.png" width="200"> |
+
 ## What it does
 
 - **Setup:** cycles (1 to 99), exercise seconds (1 to 600), pause seconds (0 to 600). Tap the round - and + buttons, or hold them to repeat quickly. The total time is shown live.
