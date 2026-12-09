@@ -121,6 +121,9 @@ fun RoundIconButton(
     border: Color? = null,
     iconSize: Dp = 32.dp,
 ) {
+    // The caller's lambda can change on every recomposition (the session timer recomposes every 50 ms).
+    // Keying pointerInput on it restarted the gesture and cancelled taps while the timer ran.
+    val currentOnTap by rememberUpdatedState(onTap)
     Box(
         modifier = modifier
             .size(size)
@@ -130,13 +133,13 @@ fun RoundIconButton(
             .semantics(mergeDescendants = true) {
                 role = Role.Button
                 this.contentDescription = contentDescription
-                onClick { onTap(); true }
+                onClick { currentOnTap(); true }
             }
-            .pointerInput(onTap) {
+            .pointerInput(Unit) {
                 awaitEachGesture {
                     awaitFirstDown()
                     val up = waitForUpOrCancellation()
-                    if (up != null) onTap()
+                    if (up != null) currentOnTap()
                 }
             },
         contentAlignment = Alignment.Center,
