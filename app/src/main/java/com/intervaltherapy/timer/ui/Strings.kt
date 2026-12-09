@@ -76,6 +76,7 @@ class Strs(val lang: Lang) {
     val resetLogo = tr("Reset to default logo", "Ripristina logo predefinito")
     val logoPreview = tr("Logo preview", "Anteprima del logo")
     val finalMessage = tr("Final message", "Messaggio finale")
+    val restAfterLastToggle = tr("Rest after the last exercise", "Pausa dopo l'ultimo esercizio")
     val getReadyToggle = tr("3-second \"Get ready\" countdown", "Conto alla rovescia \"Pronti\" di 3 secondi")
     val darkTheme = tr("Dark theme", "Tema scuro")
 

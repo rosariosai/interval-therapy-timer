@@ -34,6 +34,7 @@ class SettingsRepository(private val context: Context) {
         val logoUri = stringPreferencesKey("logo_uri")
         val message = stringPreferencesKey("final_message")
         val getReady = booleanPreferencesKey("get_ready")
+        val restAfterLast = booleanPreferencesKey("rest_after_last")
     }
 
     val settings: Flow<AppSettings> = context.dataStore.data
@@ -55,6 +56,7 @@ class SettingsRepository(private val context: Context) {
                 logoUri = p[K.logoUri],
                 finalMessage = p[K.message] ?: d.finalMessage,
                 getReady = p[K.getReady] ?: d.getReady,
+                restAfterLast = p[K.restAfterLast] ?: d.restAfterLast,
             )
         }
 
@@ -71,6 +73,7 @@ class SettingsRepository(private val context: Context) {
             p[K.finalSound] = s.finalSound.name
             p[K.message] = s.finalMessage
             p[K.getReady] = s.getReady
+            p[K.restAfterLast] = s.restAfterLast
             setOrRemove(p, K.customUri, s.customAudioUri)
             setOrRemove(p, K.customName, s.customAudioName)
             setOrRemove(p, K.logoUri, s.logoUri)

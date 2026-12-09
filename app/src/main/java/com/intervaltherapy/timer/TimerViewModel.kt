@@ -99,6 +99,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
     fun setVibration(on: Boolean) = edit { it.copy(vibration = on) }
     fun setFinalSound(s: FinalSound) = edit { it.copy(finalSound = s) }
     fun setGetReady(on: Boolean) = edit { it.copy(getReady = on) }
+    fun setRestAfterLast(on: Boolean) = edit { it.copy(restAfterLast = on) }
     fun setFinalMessage(m: String) = edit { it.copy(finalMessage = m) }
     fun setLogo(uri: String?) = edit { it.copy(logoUri = uri) }
 
@@ -187,7 +188,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
         val next: Pair<Phase, Int>? = when (st.phase) {
             Phase.READY -> Phase.EXERCISE to 1
             Phase.EXERCISE ->
-                if (active.pauseSec > 0) Phase.PAUSE to st.cycle
+                if (active.pauseSec > 0 && (st.cycle < st.totalCycles || active.restAfterLast)) Phase.PAUSE to st.cycle
                 else if (st.cycle < st.totalCycles) Phase.EXERCISE to st.cycle + 1
                 else null
             Phase.PAUSE ->

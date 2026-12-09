@@ -267,6 +267,7 @@ fun SettingsScreen(settings: AppSettings, vm: TimerViewModel) {
                 )
                 Spacer(Modifier.size(8.dp))
                 SwitchRow(S.getReadyToggle, settings.getReady, vm::setGetReady)
+                SwitchRow(S.restAfterLastToggle, settings.restAfterLast, vm::setRestAfterLast)
                 SwitchRow(S.darkTheme, settings.darkTheme, vm::setDark)
             }
             Spacer(Modifier.size(8.dp))

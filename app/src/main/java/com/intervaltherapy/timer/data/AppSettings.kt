@@ -42,7 +42,9 @@ data class AppSettings(
     /** Empty means "use the default message of the current language". */
     val finalMessage: String = "",
     val getReady: Boolean = true,
+    /** When false (default) the session ends with the last exercise; when true the last cycle also runs its pause. */
+    val restAfterLast: Boolean = false,
 ) {
-    /** Same formula as the design: every cycle is exercise + pause. */
-    val totalSeconds: Int get() = cycles * (exerciseSec + pauseSec)
+    /** Every cycle is exercise + pause; the pause after the last exercise only counts when [restAfterLast] is on. */
+    val totalSeconds: Int get() = cycles * (exerciseSec + pauseSec) - if (restAfterLast) 0 else pauseSec
 }
