@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Spa
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -68,6 +67,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
+    padding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
@@ -76,7 +76,7 @@ fun AppCard(
         color = LocalExtras.current.card,
         shadowElevation = 3.dp,
     ) {
-        Column(Modifier.padding(20.dp), content = content)
+        Column(Modifier.padding(padding), content = content)
     }
 }
 
@@ -257,7 +257,7 @@ fun AppLogo(uri: String?, size: Dp, modifier: Modifier = Modifier, description: 
         if (bmp != null) {
             Image(bmp, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         } else {
-            Icon(Icons.Filled.Spa, contentDescription = null, tint = Color.White, modifier = Modifier.size(size * 0.58f))
+            Icon(androidx.compose.ui.res.painterResource(com.intervaltherapy.timer.R.drawable.ic_logo_mark), contentDescription = null, tint = Color.Unspecified, modifier = Modifier.fillMaxSize())
         }
     }
 }

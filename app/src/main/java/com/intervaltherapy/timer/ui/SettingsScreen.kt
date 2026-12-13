@@ -61,6 +61,10 @@ import com.intervaltherapy.timer.TimerViewModel
 import com.intervaltherapy.timer.data.AppSettings
 import com.intervaltherapy.timer.data.FinalSound
 import com.intervaltherapy.timer.data.Lang
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.draw.clip
+import com.intervaltherapy.timer.data.Palette
 
 @Composable
 fun SettingsScreen(settings: AppSettings, vm: TimerViewModel) {
@@ -132,7 +136,7 @@ fun SettingsScreen(settings: AppSettings, vm: TimerViewModel) {
             AppCard(Modifier.fillMaxWidth()) {
                 SectionTitle(S.volume)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.VolumeUp, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    Icon(Icons.Filled.VolumeUp, contentDescription = null, tint = LocalExtras.current.accentInk)
                     Slider(
                         value = settings.volume,
                         onValueChange = vm::setVolume,
@@ -269,6 +273,7 @@ fun SettingsScreen(settings: AppSettings, vm: TimerViewModel) {
                 SwitchRow(S.getReadyToggle, settings.getReady, vm::setGetReady)
                 SwitchRow(S.restAfterLastToggle, settings.restAfterLast, vm::setRestAfterLast)
                 SwitchRow(S.darkTheme, settings.darkTheme, vm::setDark)
+                PaletteRow(settings.palette, vm::setPalette)
             }
             Spacer(Modifier.size(8.dp))
         }
@@ -359,4 +364,50 @@ private fun displayName(context: Context, uri: Uri): String? = try {
     } ?: uri.lastPathSegment
 } catch (e: Exception) {
     uri.lastPathSegment
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@Composable
+private fun PaletteRow(selected: Palette, onSelect: (Palette) -> Unit) {
+    val S = LocalStrs.current
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        Text(S.colourSet, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+        Spacer(Modifier.size(8.dp))
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val items = listOf(
+                Palette.TEAL to S.paletteClassic, Palette.LAZIO to S.paletteLazio, Palette.ROMA to S.paletteRoma,
+                Palette.LINEN to S.paletteLinen, Palette.MIST to S.paletteMist,
+            )
+            for ((p, name) in items) {
+                val on = p == selected
+                val shape = RoundedCornerShape(24.dp)
+                val (fill, accent) = paletteSwatch(p)
+                Row(
+                    Modifier
+                        .heightIn(min = 48.dp)
+                        .clip(shape)
+                        .background(if (on) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface)
+                        .border(if (on) 2.dp else 1.dp, if (on) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant, shape)
+                        .selectable(selected = on, role = Role.RadioButton, onClick = { onSelect(p) })
+                        .padding(horizontal = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Box(Modifier.size(width = 30.dp, height = 18.dp)) {
+                        Box(Modifier.size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(fill).border(1.dp, MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape))
+                        Box(Modifier.padding(start = 12.dp).size(18.dp).clip(androidx.compose.foundation.shape.CircleShape).background(accent).border(1.dp, MaterialTheme.colorScheme.outlineVariant, androidx.compose.foundation.shape.CircleShape))
+                    }
+                    Text(
+                        name,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = if (on) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+                    )
+                }
+            }
+        }
+    }
 }
