@@ -20,6 +20,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.SelfImprovement
+import androidx.compose.material.icons.filled.MonitorHeart
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Stop
@@ -106,13 +110,27 @@ fun SessionScreen(vm: TimerViewModel, state: SessionState) {
     ) {
         // ---- Phase label + cycle ----
         Spacer(Modifier.height(8.dp))
-        Text(
-            phaseLabel,
-            style = timerStyle(40),
-            color = ink,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        ) {
+            val phaseIcon = when (state.phase) {
+                Phase.EXERCISE -> Icons.Filled.MonitorHeart
+                Phase.PAUSE -> Icons.Filled.SelfImprovement
+                Phase.READY -> null
+            }
+            if (phaseIcon != null) {
+                Icon(phaseIcon, contentDescription = null, tint = ink, modifier = Modifier.size(40.dp))
+                Spacer(Modifier.width(12.dp))
+            }
+            Text(
+                phaseLabel,
+                style = timerStyle(40),
+                color = ink,
+                textAlign = TextAlign.Center,
+            )
+        }
         Text(
             if (state.phase == Phase.READY) " " else S.cycleXofY(state.cycle, state.totalCycles),
             style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"),
@@ -203,6 +221,9 @@ fun SessionScreen(vm: TimerViewModel, state: SessionState) {
                     onTap = vm::togglePause,
                     size = 88.dp,
                     iconSize = 44.dp,
+                    container = scheme.secondaryContainer,
+                    content = scheme.onSecondaryContainer,
+                    border = ink,
                 )
             }
             ControlButton(label = S.stopButton, ink = ink) {

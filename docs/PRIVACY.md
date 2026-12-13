@@ -1,6 +1,6 @@
 # Privacy Policy
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-13_
 
 Interval Therapy Timer is an Android app made by Rosario Savoia. This page explains what data the app handles.
 
@@ -10,7 +10,7 @@ The app collects no personal data. It has no accounts, no ads, no analytics, no 
 
 ## Data stored on your device
 
-Your settings (number of cycles, exercise and pause times, language, theme, volume, vibration, final message and sound) are saved locally on your phone so they are still there next time. If you choose your own audio file or logo, the app keeps a reference to that file on your phone and reads it only to play or show it. None of this is sent anywhere.
+Your settings (number of cycles or minutes, exercise and pause times, language, theme and colour set, volume, vibration, final message and sound) and the timers you choose to save, with the names you give them, are saved locally on your phone so they are still there next time. If you choose your own audio file or logo, the app keeps a reference to that file on your phone and reads it only to play or show it. The names of saved timers are text you type yourself, so please do not use full names of other people; initials or a code are enough. None of this is sent anywhere.
 
 ## Permissions
 

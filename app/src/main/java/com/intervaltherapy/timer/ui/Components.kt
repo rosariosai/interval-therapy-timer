@@ -68,6 +68,7 @@ import kotlinx.coroutines.withContext
 @Composable
 fun AppCard(
     modifier: Modifier = Modifier,
+    padding: Dp = 20.dp,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
@@ -76,7 +77,7 @@ fun AppCard(
         color = LocalExtras.current.card,
         shadowElevation = 3.dp,
     ) {
-        Column(Modifier.padding(20.dp), content = content)
+        Column(Modifier.padding(padding), content = content)
     }
 }
 

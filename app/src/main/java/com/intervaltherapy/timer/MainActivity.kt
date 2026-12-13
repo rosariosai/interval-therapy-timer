@@ -56,7 +56,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
 
-                AppTheme(dark = settings.darkTheme) {
+                AppTheme(dark = settings.darkTheme, palette = settings.palette) {
                     CompositionLocalProvider(LocalStrs provides strs) {
                         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
                             Crossfade(targetState = screen, animationSpec = tween(250), label = "screen") { target ->

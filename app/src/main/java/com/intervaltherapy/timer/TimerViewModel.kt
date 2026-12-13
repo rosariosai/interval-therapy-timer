@@ -10,11 +10,18 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.intervaltherapy.timer.audio.SoundPlayer
 import com.intervaltherapy.timer.data.AppSettings
+import com.intervaltherapy.timer.data.Duration
 import com.intervaltherapy.timer.data.FinalSound
 import com.intervaltherapy.timer.data.Lang
 import com.intervaltherapy.timer.data.Limits
+import com.intervaltherapy.timer.data.Palette
+import com.intervaltherapy.timer.data.SaveResult
+import com.intervaltherapy.timer.data.SavedTimer
+import com.intervaltherapy.timer.data.SavedTimers
 import com.intervaltherapy.timer.data.SettingsRepository
 import com.intervaltherapy.timer.ui.Strs
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -69,6 +76,8 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
     val summary: StateFlow<Summary> = _summary.asStateFlow()
 
     private var persistJob: Job? = null
+    /** Latest settings not yet written; flushed in [onCleared] so a quick exit never loses an edit. */
+    private var pendingSave: AppSettings? = null
     private var loopJob: Job? = null
     private var active: AppSettings = AppSettings()
 
@@ -80,21 +89,32 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun edit(transform: (AppSettings) -> AppSettings) {
         val current = _settings.value ?: return
-        val updated = transform(current)
+        val updated = transform(current).normalized()
         _settings.value = updated
+        pendingSave = updated
         persistJob?.cancel()
         persistJob = viewModelScope.launch {
             delay(150)
             repo.save(updated)
+            pendingSave = null
         }
     }
 
     fun adjustCycles(d: Int) = edit { it.copy(cycles = (it.cycles + d).coerceIn(Limits.CYCLES_MIN, Limits.CYCLES_MAX)) }
+    fun adjustMinutes(d: Int) = edit { it.copy(targetMinutes = (it.targetMinutes + d).coerceIn(Duration.MINUTES_MIN, Duration.MINUTES_MAX)) }
+
+    /** Switching to Minutes starts from the current total (rounded to the nearest minute) so nothing jumps. */
+    fun setMinutesMode(on: Boolean) = edit {
+        if (on == it.minutesMode) it
+        else if (on) it.copy(minutesMode = true, targetMinutes = ((it.totalSeconds + 30) / 60).coerceIn(Duration.MINUTES_MIN, Duration.MINUTES_MAX))
+        else it.copy(minutesMode = false)
+    }
     fun adjustExercise(d: Int) = edit { it.copy(exerciseSec = (it.exerciseSec + d).coerceIn(Limits.EXERCISE_MIN, Limits.EXERCISE_MAX)) }
     fun adjustPause(d: Int) = edit { it.copy(pauseSec = (it.pauseSec + d).coerceIn(Limits.PAUSE_MIN, Limits.PAUSE_MAX)) }
     fun toggleSound() = edit { it.copy(soundEnabled = !it.soundEnabled) }
     fun setLanguage(l: Lang) = edit { it.copy(language = l) }
     fun setDark(on: Boolean) = edit { it.copy(darkTheme = on) }
+    fun setPalette(p: Palette) = edit { it.copy(palette = p) }
     fun setVolume(v: Float) = edit { it.copy(volume = v.coerceIn(0f, 1f)) }
     fun setVibration(on: Boolean) = edit { it.copy(vibration = on) }
     fun setFinalSound(s: FinalSound) = edit { it.copy(finalSound = s) }
@@ -113,6 +133,55 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
                 finalSound = if (uri != null) FinalSound.CUSTOM else if (it.finalSound == FinalSound.CUSTOM) FinalSound.CHIME else it.finalSound,
             )
         }
+    }
+
+    // ---- Saved timers -----------------------------------------------------------------------
+
+    fun selectTimer(name: String) = edit { s ->
+        val t = SavedTimers.find(s.savedTimers, name) ?: return@edit s
+        s.copy(
+            cycles = t.cycles, exerciseSec = t.exerciseSec, pauseSec = t.pauseSec, selectedTimer = t.name,
+            minutesMode = t.minutes != null, targetMinutes = t.minutes ?: s.targetMinutes,
+        )
+    }
+
+    private fun current(s: AppSettings, name: String) =
+        SavedTimer(name, s.cycles, s.exerciseSec, s.pauseSec, if (s.minutesMode) s.targetMinutes else null)
+
+    fun saveTimerAs(rawName: String): SaveResult {
+        val s = _settings.value ?: return SaveResult.BadName
+        val name = SavedTimers.cleanName(rawName)
+        val r = SavedTimers.add(s.savedTimers, current(s, name))
+        if (r is SaveResult.Ok) edit { it.copy(savedTimers = r.list, selectedTimer = name) }
+        return r
+    }
+
+    /** Used after a [SaveResult.Duplicate] answer: replaces the existing timer of that name with the current numbers. */
+    fun overwriteTimer(rawName: String) = edit { s ->
+        val list = SavedTimers.overwrite(s.savedTimers, current(s, SavedTimers.cleanName(rawName)))
+        s.copy(savedTimers = list, selectedTimer = SavedTimers.find(list, rawName)?.name ?: s.selectedTimer)
+    }
+
+    fun updateSelectedTimer() = edit { s ->
+        val sel = s.selected ?: return@edit s
+        s.copy(savedTimers = SavedTimers.overwrite(s.savedTimers, current(s, sel.name)))
+    }
+
+    fun renameTimer(old: String, rawNew: String): SaveResult {
+        val s = _settings.value ?: return SaveResult.BadName
+        val r = SavedTimers.rename(s.savedTimers, old, rawNew)
+        if (r is SaveResult.Ok) {
+            val wasSelected = s.selectedTimer.equals(old, ignoreCase = true)
+            edit { it.copy(savedTimers = r.list, selectedTimer = if (wasSelected) SavedTimers.cleanName(rawNew) else it.selectedTimer) }
+        }
+        return r
+    }
+
+    fun deleteTimer(name: String) = edit { s ->
+        s.copy(
+            savedTimers = SavedTimers.delete(s.savedTimers, name),
+            selectedTimer = if (s.selectedTimer.equals(name, ignoreCase = true)) null else s.selectedTimer,
+        )
     }
 
     // ---- Navigation -------------------------------------------------------------------------
@@ -266,6 +335,7 @@ class TimerViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         loopJob?.cancel()
+        pendingSave?.let { p -> CoroutineScope(Dispatchers.IO).launch { repo.save(p) } }
         sound.release()
         super.onCleared()
     }
